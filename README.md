@@ -1,124 +1,46 @@
-# YZTA Datathon 2024 - Grup 103 Projesi
+# YZTA Datathon — Group 103 Product Price Prediction
 
-## Proje Özeti
+Product price prediction solution developed by Group 103 for the Yapay Zeka ve Teknoloji Akademisi (YZTA) Datathon. The pipeline joins daily USD/TRY exchange rates as an external macroeconomic signal, engineers temporal and categorical features, compares tree-based models (XGBoost, LightGBM, Random Forest) against a tuned Keras neural network, and reaches a best leaderboard RMSE of **4.6025**.
 
-Bu proje, YZTA Datathon 2024 yarışması kapsamında Grup 103 tarafından geliştirilen ürün fiyat tahmin modelini içermektedir. Modelimiz, çeşitli ürünlerin fiyatlarını tahmin etmek için derin öğrenme teknikleri kullanmakta ve USD/TRY döviz kuru verileri gibi dış etkenleri de hesaba katmaktadır.
+## Methodology
 
-## Veri Setleri
+1. **External data join:** Merged daily USD/TRY exchange rates (`usd_clean.csv`, 2019–2025) with the competition dataset (`train.csv`, `testFeatures.csv`).
+2. **Feature engineering & preprocessing:** Extracted calendar features (year, month, day of week), encoded categorical fields (product, category, market, city), applied log transformation to targets/skewed numeric features, and standardized inputs with `StandardScaler`.
+3. **Model comparison:**
+   - Tree-based baselines and ensembles — **XGBoost**, **LightGBM**, and **Random Forest** (archived experiments and submissions in [`Deneme ve Karsilastirmalar/academy2025/`](./Deneme%20ve%20Karsilastirmalar/academy2025/)).
+   - **Keras / TensorFlow MLP with Keras Tuner** hyperparameter search (`grup-103.ipynb`, `Grup103.py`): searched hidden layer widths (32–128 units), optimizers (`adam`, `rmsprop`), and `EarlyStopping`.
 
-Projede kullanılan temel veri setleri:
+## Results
 
-- **train.csv**: Eğitim için kullanılan ana veri seti. Ürün özellikleri, kategorileri, market bilgileri ve fiyat bilgilerini içerir.
-- **testFeatures.csv**: Test veri seti, eğitilen modelin tahmin yapması için kullanılır.
-- **usd_clean.csv**: 2019-2025 yılları arasındaki USD/TRY günlük döviz kuru verilerini içerir. Bu veri seti, ürün fiyatlarını tahmin ederken önemli bir dış faktör olarak kullanılmıştır.
-- **sample_submission.csv**: Yarışma tarafından sağlanan örnek gönderim formatını gösterir.
+| Submission | RMSE | File |
+|---|---|---|
+| Best model (USD/TRY features + tuned Keras model) | **4.6025** (4.6025400670) | [en-iyi-sonuc-rmse-4.6025400670.csv](./en-iyi-sonuc-rmse-4.6025400670.csv) |
+| Runner-up submission | 4.7136 (4.7135808154) | [submission-rmse-4.7135808154.csv](./submission-rmse-4.7135808154.csv) |
 
-## Metodoloji
+Additional intermediate model comparisons (LightGBM, Random Forest, XGBoost, feature-engineered ensembles) are preserved under [`Deneme ve Karsilastirmalar/academy2025/SUBS/`](./Deneme%20ve%20Karsilastirmalar/academy2025/SUBS/).
 
-### Veri Ön İşleme
-
-- Tarih bilgilerinden yeni özellikler türetildi (yıl, ay, haftanın günü)
-- Kategorik değişkenler (ürün, ürün kategorisi, market, şehir vb.) sayısallaştırıldı
-- Sayısal değerlere logaritmik dönüşüm uygulandı
-- USD/TRY döviz kuru verileri ana veri setiyle birleştirildi
-- Veriler, eğitim ve doğrulama setlerine bölündü
-- Özellikler standartlaştırıldı (StandardScaler)
-
-### Model Mimarisi
-
-Derin öğrenme modeli olarak Keras/TensorFlow ile yapay sinir ağı kullanıldı:
-
-- Giriş katmanı: Ürün özellikleri, kategorik bilgiler ve döviz kuru verilerini alır
-- İki gizli katman: Dinamik boyutlarda (32-128 nöron arasında)
-- Aktivasyon fonksiyonu: ReLU
-- Çıkış katmanı: Tek nöron (ürün fiyatı tahmini)
-
-### Hiperparametre Optimizasyonu
-
-Model performansını artırmak için Keras Tuner kullanıldı:
-
-- Gizli katmanlardaki nöron sayısı
-- Optimizer seçimi (adam, rmsprop)
-- Erken durdurma mekanizması (overfitting önleme)
-
-## Sonuçlar
-
-En iyi modelimiz, USD/TRY döviz kuru verilerini de dahil ederek oluşturulmuş ve bunu sonuç dosyasına yansıtılmıştır. Elde edilen sonuçlar `en-iyi-sonuc-4.6025400670.csv` dosyasında saklanmaktadır. Dosya adından anlaşılacağı üzere, modelin hata skoru (RMSE) 4.60254 olarak hesaplanmıştır.
-
-## Kurulum ve Kullanım
-
-### Gereksinimler
-
-Projeyi çalıştırmak için gerekli kütüphaneler `requirements.txt` dosyasında belirtilmiştir. Gerekli kütüphaneleri yüklemek için:
+## Quick Start
 
 ```bash
+git clone https://github.com/SIYAKS-ARES/yzta-datathon-grup103.git
+cd yzta-datathon-grup103
 pip install -r requirements.txt
+jupyter notebook grup-103.ipynb
 ```
 
-### Kullanım Talimatları
+Or run the standalone script:
 
-Projeyi kendi ortamınızda çalıştırmak için:
-
-1. Bu repository'yi klonlayın:
-
-   ```bash
-   git clone https://github.com/kullanici-adi/yzta-datathon-grup103.git
-   cd yzta-datathon-grup103
-   ```
-
-2. Gereksinimleri yükleyin:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Veri setlerini temin edin:
-   - train.csv
-   - testFeatures.csv
-   - usd_clean.csv
-
-4. Jupyter Notebook dosyasını (`grup-103.ipynb`) çalıştırın:
-
-   ```bash
-   jupyter notebook grup-103.ipynb
-   ```
-
-5. Notebook içerisindeki hücreleri sırasıyla çalıştırarak modelin eğitimini ve tahminleri gerçekleştirin.
-
-## Model Özellikleri
-
-- **Özellik Mühendisliği**: Tarih verileri işlenerek yeni özellikler yaratıldı
-- **Dış Faktörler**: USD/TRY döviz kuru verileri modele dahil edildi
-- **Log Dönüşümü**: Fiyat verileri için logaritmik dönüşüm uygulandı
-- **Hiperparametre Optimizasyonu**: Keras Tuner ile optimal model mimarisi bulundu
-- **Erken Durdurma**: Aşırı uyumu (overfitting) önlemek için EarlyStopping kullanıldı
-
-## Dosya Yapısı
-
-```
-yzta-datathon-grup103/
-├── README.md               # Proje açıklaması
-├── LICENSE                 # MIT Lisansı
-├── requirements.txt        # Gerekli kütüphaneler
-├── grup-103.ipynb          # Ana notebook dosyası
-├── usd_clean.csv           # USD/TRY kur verileri
-├── sample_submission.csv   # Örnek submission dosyası
-└── en-iyi-sonuc-4.6025400670.csv # En iyi tahmin sonuçları
+```bash
+python Grup103.py
 ```
 
-## Grup Üyeleri
+## Team (Group 103)
 
-YZTA Datathon 2024 Grup 103 ekibi üyeleri:
-
-- Mehmet Said Hüseyinoğlu
-- Kadir Akyürek
-- Eda Nur Işık
+- **Mehmet Said Huseyinoglu** — data integration (USD/TRY join), feature engineering, model experimentation (XGBoost/LightGBM/Random Forest/Keras Tuner), and repository maintenance
+- Kadir Akyurek
+- Eda Nur Isik
 - Medine Kaynak
 
-## Lisans
+## License
 
-Bu proje MIT lisansı altında lisanslanmıştır. Daha fazla bilgi için [LICENSE](LICENSE) dosyasına bakınız.
-
----
-
-**Not**: Bu README dosyası, YZTA Datathon 2024 kapsamında geliştirilen modelin GitHub'da paylaşılması için oluşturulmuştur. Projenin tüm hakları ve sorumlulukları Grup 103'e aittir.
+Licensed under the [MIT License](./LICENSE).
